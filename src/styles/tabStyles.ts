@@ -120,7 +120,31 @@ export const tabStyles = StyleSheet.create({
         backgroundColor: "#DBEAFE",
         alignItems: "center",
         justifyContent: "center",
+        alignSelf: "center",
         marginBottom: 12,
+    },
+    infoRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+    },
+    infoContent: {
+        flex: 1,
+    },
+    infoLabel: {
+        fontSize: 12,
+        color: "#64748B",
+        marginBottom: 2,
+    },
+    infoValue: {
+        fontSize: 15,
+        fontWeight: "600",
+        color: "#0F172A",
+    },
+    divider: {
+        height: 1,
+        backgroundColor: "#E2E8F0",
+        marginVertical: 12,
     },
     logoutButton: {
         flexDirection: "row",

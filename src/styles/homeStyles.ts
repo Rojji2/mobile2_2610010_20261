@@ -3,43 +3,79 @@ import { StyleSheet } from "react-native";
 export const homeStyles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#F9FAFB",
+        backgroundColor: "#F8FAFC",
     },
-    content: {
-        padding: 20,
+    scrollContent: {
+        paddingBottom: 24,
     },
-    welcomeCard: {
+    
+    // Header
+    header: {
         backgroundColor: "#FFFFFF",
-        borderRadius: 16,
-        padding: 20,
-        borderWidth: 1,
-        borderColor: "#E5E7EB",
+        paddingHorizontal: 20,
+        paddingTop: 20,
+        paddingBottom: 24,
+        borderBottomWidth: 1,
+        borderBottomColor: "#E2E8F0",
     },
-    statusBadge: {
+    badge: {
         flexDirection: "row",
         alignItems: "center",
         alignSelf: "flex-start",
         gap: 6,
         backgroundColor: "#D1FAE5",
-        paddingHorizontal: 12,
-        paddingVertical: 6,
+        paddingHorizontal: 10,
+        paddingVertical: 5,
         borderRadius: 999,
-        marginBottom: 14,
+        marginBottom: 12,
     },
-    statusBadgeText: {
-        fontSize: 12,
+    badgeText: {
+        fontSize: 11,
         fontWeight: "600",
         color: "#059669",
     },
-    title: {
-        fontSize: 22,
+    greeting: {
+        fontSize: 24,
         fontWeight: "700",
-        color: "#111827",
-        marginBottom: 6,
+        color: "#0F172A",
+        marginBottom: 4,
     },
-    subtitle: {
+    subGreeting: {
         fontSize: 14,
-        color: "#6B7280",
-        lineHeight: 20,
+        color: "#64748B",
+    },
+
+    // Menu Grid
+    menuGrid: {
+        paddingHorizontal: 20,
+        paddingTop: 20,
+        gap: 12,
+    },
+    menuCard: {
+        backgroundColor: "#FFFFFF",
+        borderRadius: 12,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: "#E2E8F0",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 14,
+    },
+    menuIcon: {
+        width: 54,
+        height: 54,
+        borderRadius: 12,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    menuTitle: {
+        fontSize: 16,
+        fontWeight: "600",
+        color: "#0F172A",
+        marginBottom: 2,
+    },
+    menuSubtitle: {
+        fontSize: 13,
+        color: "#64748B",
     },
 });

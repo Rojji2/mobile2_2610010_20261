@@ -40,7 +40,6 @@ export default function TabLayout() {
                 headerShadowVisible: false,
             }}
         >
-            <Tabs.Screen name="index" options={{ href: null }} />
             <Tabs.Screen
                 name="home"
                 options={{
@@ -90,7 +89,7 @@ export default function TabLayout() {
                     title: "Profil Pengguna",
                     tabBarLabel: "Profil",
                     tabBarIcon: ({ focused }) => (
-                        <TabIcon name={focused ? "people" : "people-outline"} focused={focused} />
+                        <TabIcon name={focused ? "person" : "person-outline"} focused={focused} />
                     ),
                 }}
             />
