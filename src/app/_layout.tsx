@@ -1,5 +1,7 @@
 import { AuthProvider } from "@/contex/authContext";
 import { Stack } from "expo-router";
+import Toast from 'react-native-toast-message';
+
 export default function RootLayout() {
   return (
     <AuthProvider>
@@ -15,6 +17,7 @@ export default function RootLayout() {
           }}
         />
       </Stack>
+      <Toast />
     </AuthProvider>
   );
 }

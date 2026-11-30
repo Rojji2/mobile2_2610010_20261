@@ -1,7 +1,8 @@
-import { getAuthSession, UserData } from "@/services/authService";
+import { fetchProfileApi, getAuthSession, updateStoredUser, UserData } from "@/services/authService";
 import { homeStyles } from "@/styles/homeStyles";
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 type MenuItem = {
@@ -53,11 +54,30 @@ const MENU_ITEMS: MenuItem[] = [
 export default function HomeScreen() {
     const [user, setUser] = useState<UserData | null>(null);
 
-    useEffect(() => {
-        getAuthSession().then((session) => {
-            if (session) setUser(session.user);
-        });
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            let active = true;
+            getAuthSession().then(async (session) => {
+                if (!session || !active) return;
+                setUser(session.user);
+
+                // Sinkronisasi diam-diam dengan data terbaru di server Laravel
+                try {
+                    const fresh = await fetchProfileApi(session.token);
+                    if (active && fresh.user) {
+                        setUser(fresh.user);
+                        await updateStoredUser(fresh.user);
+                    }
+                } catch {
+                    // Jika offline sementara, tetap tampilkan cache AsyncStorage
+                }
+            });
+
+            return () => {
+                active = false;
+            };
+        }, [])
+    );
 
     const handleMenuPress = (item: MenuItem) => {
         Alert.alert(item.title, `Navigasi ke ${item.title} belum diimplementasikan.`);

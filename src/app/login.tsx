@@ -1,6 +1,7 @@
 import { loginApi, saveAuthSession } from "@/services/authService";
 import { useAuth } from "@/contex/authContext";
 import { authStyles } from "@/styles/authStyles";
+import { showError } from "@/utils/notifications";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -27,7 +28,7 @@ export default function LoginScreen() {
 
     const handleLogin = async () => {
         if (!email.trim() || !password.trim()) {
-            Alert.alert("Input Belum Lengkap", "Silakan masukkan email dan password.");
+            showError("Input Belum Lengkap", "Silakan masukkan email dan password.");
             return;
         }
 
@@ -52,7 +53,7 @@ export default function LoginScreen() {
                     ? error.message
                     : "Terjadi kesalahan saat login.";
 
-            Alert.alert("Login Gagal", message);
+            showError("Login Gagal", message);
         } finally {
             setLoading(false);
         }

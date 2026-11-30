@@ -371,3 +371,218 @@ export async function clearAuthData(): Promise<void> {
 // ========================================
 
 export const clearAuthSession = clearAuthData;
+
+// ========================================
+// NEW INTERFACES FOR MODUL 12
+// ========================================
+
+export interface UpdateProfilePayload {
+  name: string;
+  email: string;
+  no_hp: string;
+}
+
+export interface UpdatePasswordPayload {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface ProfileResponse {
+  success: boolean;
+  message?: string;
+  user: UserData;
+  foto_url?: string;
+}
+
+export interface BasicMessageResponse {
+  success: boolean;
+  message: string;
+}
+
+export interface PhotoUploadAsset {
+  uri: string;
+  fileName?: string | null;
+  mimeType?: string | null;
+}
+
+// ========================================
+// 5. FETCH PROFILE API (Ambil Profil Terbaru dari Server Laravel)
+// ========================================
+
+export async function fetchProfileApi(token: string): Promise<ProfileResponse> {
+  try {
+    const response = await fetch(API_ENDPOINTS.PROFILE, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return await handleApiResponse<ProfileResponse>(response);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        "Tidak dapat terhubung ke server Laravel. Periksa koneksi Wi-Fi Anda."
+      );
+    }
+    throw error;
+  }
+}
+
+// ========================================
+// 6. UPDATE PROFILE API (Perbarui Nama, Email, dan Nomor HP)
+// ========================================
+
+export async function updateProfileApi(
+  token: string,
+  payload: UpdateProfilePayload
+): Promise<ProfileResponse> {
+  try {
+    const response = await fetch(API_ENDPOINTS.UPDATE_PROFILE, {
+      method: "PUT",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    return await handleApiResponse<ProfileResponse>(response);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        "Gagal menghubungi server saat menyimpan profil. Cek koneksi Wi-Fi."
+      );
+    }
+    throw error;
+  }
+}
+
+// ========================================
+// 7. UPDATE PASSWORD API (Ganti Kata Sandi)
+// ========================================
+
+export async function updatePasswordApi(
+  token: string,
+  payload: UpdatePasswordPayload
+): Promise<BasicMessageResponse> {
+  try {
+    const response = await fetch(API_ENDPOINTS.UPDATE_PASSWORD, {
+      method: "PUT",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    return await handleApiResponse<BasicMessageResponse>(response);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        "Gagal menghubungi server saat mengganti kata sandi. Cek koneksi Wi-Fi."
+      );
+    }
+    throw error;
+  }
+}
+
+// ========================================
+// 8. UPLOAD PROFILE PHOTO API (Upload Foto Profil - FormData Multipart)
+// ========================================
+
+export async function uploadProfilePhotoApi(
+  token: string,
+  asset: PhotoUploadAsset
+): Promise<ProfileResponse> {
+  try {
+    // Tentukan ekstensi file berdasarkan MIME type
+    const fallbackExt =
+      asset.mimeType === "image/png"
+        ? "png"
+        : asset.mimeType === "image/webp"
+        ? "webp"
+        : "jpg";
+
+    const fileName = asset.fileName || `profile_${Date.now()}.${fallbackExt}`;
+    const mimeType = asset.mimeType || "image/jpeg";
+
+    console.log("========== UPLOAD PHOTO DEBUG ==========");
+    console.log("ENDPOINT:", API_ENDPOINTS.UPDATE_PHOTO);
+    console.log("FILE URI:", asset.uri);
+    console.log("FILE NAME:", fileName);
+    console.log("MIME TYPE:", mimeType);
+
+    // Buat FormData dengan format yang benar untuk React Native
+    const formData = new FormData();
+    
+    // React Native FormData append mengharapkan object dengan uri, name, dan type
+    formData.append("foto", {
+      uri: asset.uri,
+      name: fileName,
+      type: mimeType,
+    } as any);
+
+    console.log("FormData created, sending request...");
+
+    const response = await fetch(API_ENDPOINTS.UPDATE_PHOTO, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+        // JANGAN set Content-Type untuk multipart/form-data
+        // Fetch API akan set otomatis dengan boundary yang benar
+      },
+      body: formData,
+    });
+
+    console.log("UPLOAD STATUS:", response.status);
+
+    const data = await response.json();
+    console.log("UPLOAD RESPONSE:", data);
+
+    if (!response.ok) {
+      if (data?.errors) {
+        const firstError = Object.values(data.errors)
+          .flat()
+          .find((message) => typeof message === "string");
+
+        throw new Error(
+          (firstError as string) ||
+            data.message ||
+            `Upload gagal dengan status HTTP ${response.status}.`
+        );
+      }
+
+      throw new Error(
+        data?.message ||
+          `Upload gagal dengan status HTTP ${response.status}.`
+      );
+    }
+
+    console.log("UPLOAD SUCCESS!");
+    return data as ProfileResponse;
+  } catch (error) {
+    console.error("UPLOAD ERROR:", error);
+
+    if (error instanceof TypeError) {
+      throw new Error(
+        "Tidak dapat terhubung ke server Laravel. Periksa koneksi Wi-Fi Anda dan pastikan server berjalan dengan --host=0.0.0.0"
+      );
+    }
+
+    throw error;
+  }
+}
+
+// ========================================
+// 9. UPDATE STORED USER (Perbarui Data User Tersimpan di AsyncStorage Tanpa Menghapus Token)
+// ========================================
+
+export async function updateStoredUser(user: UserData): Promise<void> {
+  await AsyncStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+}

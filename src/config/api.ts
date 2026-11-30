@@ -1,20 +1,27 @@
-// CARA UPDATE IP:
-// 1. Di laptop, jalankan: ipconfig
-// 2. Copy IPv4 Address yang BUKAN 172.x.x.x (itu virtual adapter)
-// 3. Ganti IP di bawah dengan IP laptop Anda
-//
-// PENTING:
-// - Jalankan BUKA_FIREWALL_PORT_8000.bat sebagai Administrator (1 kali saja)
-// - Jalankan Laravel: php artisan serve --host=0.0.0.0 --port=8000
-//   (HARUS pakai --host=0.0.0.s0, JANGAN tanpa flag ini!)
-//
+import Constants from 'expo-constants';
 
+// Gunakan API URL dari app.json (extra.apiUrl) untuk production,
+// fallback ke Railway URL jika tidak ada
+const API_URL = Constants.expoConfig?.extra?.apiUrl || "https://laravel120261-production.up.railway.app/api";
 
-export const API_BASE_URL = "http://192.168.100.166:8000/api";
+export const API_BASE_URL = API_URL;
+export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
 
 export const API_ENDPOINTS = {
   LOGIN: `${API_BASE_URL}/login`,
   REGISTER: `${API_BASE_URL}/register`,
   PROFILE: `${API_BASE_URL}/profile`,
+  UPDATE_PROFILE: `${API_BASE_URL}/profile`,
+  UPDATE_PASSWORD: `${API_BASE_URL}/profile/password`,
+  UPDATE_PHOTO: `${API_BASE_URL}/profile/photo`,
   LOGOUT: `${API_BASE_URL}/logout`,
 };
+
+export function getStorageImageUrl(path?: string | null): string | null {
+  if (!path) return null;
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
+  return `${API_ORIGIN}/storage/${path.replace(/^\/+/, "")}`;
+}
+

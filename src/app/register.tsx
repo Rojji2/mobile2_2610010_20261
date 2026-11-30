@@ -1,6 +1,7 @@
 import { registerApi, saveAuthSession } from "@/services/authService";
 import { useAuth } from "@/contex/authContext";
 import { authStyles } from "@/styles/authStyles";
+import { showError, showSuccess } from "@/utils/notifications";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -39,17 +40,17 @@ export default function RegisterScreen() {
             !password.trim() ||
             !confirmPassword.trim()
         ) {
-            Alert.alert("Pendaftaran Gagal", "Semua kolom formulir wajib diisi.");
+            showError("Pendaftaran Gagal", "Semua kolom formulir wajib diisi.");
             return;
         }
 
         if (password.length < 6) {
-            Alert.alert("Kata Sandi Lemah", "Kata sandi minimal terdiri dari 6 karakter.");
+            showError("Kata Sandi Lemah", "Kata sandi minimal terdiri dari 6 karakter.");
             return;
         }
 
         if (password !== confirmPassword) {
-            Alert.alert("Tidak Cocok", "Konfirmasi kata sandi tidak sama dengan kata sandi.");
+            showError("Tidak Cocok", "Konfirmasi kata sandi tidak sama dengan kata sandi.");
             return;
         }
 
@@ -64,13 +65,10 @@ export default function RegisterScreen() {
                 password_confirmation: confirmPassword,
             });
 
-            Alert.alert(
+            showSuccess(
                 "Registrasi Berhasil!",
                 result.message || `Akun atas nama ${result.user.name} telah terdaftar.`,
-                [{ 
-                    text: "OK, Ke Login", 
-                    onPress: () => router.back() 
-                }]
+                () => router.back()
             );
         } catch (error) {
             console.error("REGISTER ERROR:", error);
@@ -79,7 +77,7 @@ export default function RegisterScreen() {
                 ? error.message 
                 : "Terjadi kesalahan saat mendaftar.";
             
-            Alert.alert("Registrasi Gagal", errorMessage);
+            showError("Registrasi Gagal", errorMessage);
         } finally {
             setLoading(false);
         }
