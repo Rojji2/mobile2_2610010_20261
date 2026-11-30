@@ -1,6 +1,8 @@
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_ENDPOINTS } from "../config/api";
+import { File } from "expo-file-system";
+import { Platform } from "react-native";
 
 // ========================================
 // ASYNC STORAGE KEY
@@ -500,6 +502,8 @@ export async function uploadProfilePhotoApi(
   asset: PhotoUploadAsset
 ): Promise<ProfileResponse> {
   try {
+    const formData = new FormData();
+    
     // Tentukan ekstensi file berdasarkan MIME type
     const fallbackExt =
       asset.mimeType === "image/png"
@@ -509,33 +513,35 @@ export async function uploadProfilePhotoApi(
         : "jpg";
 
     const fileName = asset.fileName || `profile_${Date.now()}.${fallbackExt}`;
-    const mimeType = asset.mimeType || "image/jpeg";
 
     console.log("========== UPLOAD PHOTO DEBUG ==========");
     console.log("ENDPOINT:", API_ENDPOINTS.UPDATE_PHOTO);
     console.log("FILE URI:", asset.uri);
     console.log("FILE NAME:", fileName);
-    console.log("MIME TYPE:", mimeType);
+    console.log("MIME TYPE:", asset.mimeType);
+    console.log("PLATFORM:", Platform.OS);
 
-    // Buat FormData dengan format yang benar untuk React Native
-    const formData = new FormData();
-    
-    // React Native FormData append mengharapkan object dengan uri, name, dan type
-    formData.append("foto", {
-      uri: asset.uri,
-      name: fileName,
-      type: mimeType,
-    } as any);
+    // KUNCI PENTING: Gunakan expo-file-system untuk kompatibilitas penuh
+    if (Platform.OS === "web") {
+      // Untuk web, convert URI ke Blob
+      const blobResponse = await fetch(asset.uri);
+      const blob = await blobResponse.blob();
+      formData.append("foto", blob, fileName);
+    } else {
+      // Untuk native (iOS/Android), gunakan File dari expo-file-system
+      const file = new File(asset.uri);
+      formData.append("foto", file);
+    }
 
     console.log("FormData created, sending request...");
 
+    // PENTING: Jangan set Content-Type header untuk multipart/form-data
+    // Fetch API akan set otomatis dengan boundary yang benar
     const response = await fetch(API_ENDPOINTS.UPDATE_PHOTO, {
       method: "POST",
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${token}`,
-        // JANGAN set Content-Type untuk multipart/form-data
-        // Fetch API akan set otomatis dengan boundary yang benar
       },
       body: formData,
     });
@@ -571,7 +577,7 @@ export async function uploadProfilePhotoApi(
 
     if (error instanceof TypeError) {
       throw new Error(
-        "Tidak dapat terhubung ke server Laravel. Periksa koneksi Wi-Fi Anda dan pastikan server berjalan dengan --host=0.0.0.0"
+        "Gagal mengunggah foto ke server. Pastikan server menyala (--host=0.0.0.0)."
       );
     }
 
